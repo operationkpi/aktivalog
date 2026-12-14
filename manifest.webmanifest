@@ -1,0 +1,10 @@
+{
+  "name": "AktivaLog",
+  "short_name": "AktivaLog",
+  "description": "Setiap aktivitas tercatat.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0E0E10",
+  "theme_color": "#0E0E10",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
