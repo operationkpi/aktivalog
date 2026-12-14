@@ -34,7 +34,19 @@ function setup() {
     staff.getRange(1, 1, 1, STAFF_HEADERS.length).setValues([STAFF_HEADERS])
       .setFontWeight('bold').setBackground('#2A2A2E').setFontColor('#FFFFFF');
     staff.getRange('C:C').setNumberFormat('@');
-    staff.getRange(2, 1, 1, 4).setValues([['Contoh Nama', 'Staff Gudang', '', 'Ya']]);
+    var tim = [
+      ['Khairul Munadi', 'Staff Gudang', '', 'Ya'],
+      ['Muhammad Kardi', 'Staff Gudang', '', 'Ya'],
+      ['M Zahrul Irfan', 'Staff Gudang', '', 'Ya'],
+      ['Ramadhana', 'Staff Gudang', '', 'Ya'],
+      ['Reza Mardiansayah Arip Pangestu', 'Staff Gudang', '', 'Ya'],
+      ['Moh Khuzaimi', 'Staff Gudang', '', 'Ya'],
+      ['Apri Firdaus', 'Staff Gudang', '', 'Ya'],
+      ['Andi Swandana', 'Staff Gudang', '', 'Ya'],
+      ['Yurdanis', 'Staff Gudang', '', 'Ya'],
+      ['Khairul Liza Ramadhana', 'Staff Gudang', '', 'Ya']
+    ];
+    staff.getRange(2, 1, tim.length, 4).setValues(tim);
     staff.setFrozenRows(1);
     staff.setTabColor('#22C55E');
   }

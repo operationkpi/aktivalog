@@ -32,11 +32,7 @@
     [22,'Administrasi','HAPUS DO','','Hapus DO sesuai pengajuan hapus INV yang sudah dihapus','','SO/DO/INV/UNIT'],
     [23,'Administrasi','INPUT PEMINDAHAN BARANG','','Pemindahan barang atas permintaan daerah','','SO/DO/INV/UNIT']
   ].map(r => ({ no: String(r[0]), jenis: r[1], kategori: r[2], sub: r[3], deskripsi: r[4], satuanQty: r[5], satuanDok: r[6] }));
-  const DEMO_STAFF = [
-    { nama: 'Andi', jabatan: 'Staff Gudang', pakaiPin: false },
-    { nama: 'Budi', jabatan: 'Checker', pakaiPin: false },
-    { nama: 'Citra', jabatan: 'Admin Gudang', pakaiPin: false }
-  ];
+  const DEMO_STAFF = ["Khairul Munadi", "Muhammad Kardi", "M Zahrul Irfan", "Ramadhana", "Reza Mardiansayah Arip Pangestu", "Moh Khuzaimi", "Apri Firdaus", "Andi Swandana", "Yurdanis", "Khairul Liza Ramadhana"].map(nama => ({ nama, jabatan: 'Staff Gudang', pakaiPin: false }));
 
   /* ---------- helpers ---------- */
   const $ = (s, el = document) => el.querySelector(s);
