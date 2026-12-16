@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aset KPI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0f10;--card:#1a1a1c;--line:#2a2a2e;--ink:#f3f3f3;--mute:#8d8d93;--or:#ff5a36;--or2:#ff7a52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Poppins,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 32px}
+.top{display:flex;align-items:center;gap:10px;margin:4px 2px 14px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--or);display:grid;place-items:center;color:#fff}
+.brand b{display:block;font-size:19px}.brand span{font-size:12px;color:var(--mute)}
+.rf{margin-left:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:16px}
+.card.main{border-color:#5a2a22}.body{padding:16px 18px 18px}
+.photo{position:relative;margin:12px 12px 0;border-radius:16px;background:#232326;min-height:190px;overflow:hidden;display:grid}
+.photo img{width:100%;display:block;max-height:420px;object-fit:contain;background:#fff}
+.ph{display:grid;place-items:center;align-content:center;gap:8px;color:var(--mute);font-size:13px;min-height:190px}.ph[hidden]{display:none}
+.open{position:absolute;right:10px;bottom:10px;background:#000c;color:#fff;font-size:12px;padding:7px 12px;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12px;color:#cfcfd3;display:inline-flex;align-items:center;gap:5px}
+.chip.ok{color:#36d27a;border-color:#1f6b41;background:#11291c}
+h1{font-size:22px;line-height:1.2;margin:0;font-weight:700}
+.type{color:var(--mute);font-size:13px;margin-top:2px;text-transform:uppercase}
+.label{display:flex;align-items:center;gap:8px;margin:14px 0 6px;border:1px solid var(--line);background:#141416;border-radius:12px;padding:11px 12px}
+.label code{font:600 15px "JetBrains Mono",monospace;color:var(--or2);flex:1;overflow-wrap:anywhere}
+.label button{background:none;border:0;color:var(--mute);padding:4px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.f{padding:12px 0;border-bottom:1px solid var(--line);min-width:0}.f.wide{grid-column:1/-1}
+.k{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.v{font-weight:500;overflow-wrap:anywhere}.v i{color:var(--mute);font-weight:400}
+.s{font-size:11px;color:var(--mute)}.money .v{color:var(--or2);font-weight:700}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:#222225;color:var(--ink);font:600 14px Poppins,Arial;cursor:pointer}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.sh{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.08em;color:var(--mute);margin-bottom:12px}.sh b{color:var(--or2);letter-spacing:0}
+.tip{width:100%;text-align:left;display:flex;gap:12px;align-items:center;background:#2a1613;border:1px solid #4b231b;border-radius:14px;padding:12px;margin-bottom:12px;color:var(--or2);font:inherit;cursor:pointer}
+.tip b{display:block;color:var(--ink);font-weight:600;font-size:14px}.tip span{font-size:12px;color:var(--mute)}
+form{display:flex;gap:8px}
+.in{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#141416;border:1px solid var(--line);border-radius:14px;padding:0 10px;color:var(--mute)}
+.in input{flex:1;min-width:0;width:100%;background:none;border:0;color:var(--ink);font:500 16px Poppins,Arial;padding:13px 0;outline:none}
+.x{background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer}
+.go{padding:0 20px;flex:none}.tip svg,.in svg{flex:none}
+.hint{font-size:12px;color:var(--mute);margin:10px 0 0}
+.empty p{color:var(--mute)}
+.load{padding:60px 18px;text-align:center;color:var(--mute)}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--or);border-radius:50%;margin:0 auto 12px;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#111;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.cam{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:9}.cam.on{display:flex}
+.cam video{flex:1;width:100%;object-fit:cover;min-height:0}
+.cam .frame{position:absolute;left:50%;top:45%;width:240px;height:240px;transform:translate(-50%,-50%);border:3px solid var(--or);border-radius:20px;box-shadow:0 0 0 9999px #0008}
+.cam .bar{padding:16px;display:flex;gap:10px;align-items:center;justify-content:space-between;color:#fff;font-size:14px}
+:focus-visible{outline:2px solid var(--or2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+    <div class="brand"><b>Aset KPI</b><span>PT Kelola Pangan Indonesia</span></div>
+    <a class="rf" href="./" aria-label="Halaman awal"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></a>
+  </div>
+  <div id="out"></div>
+  <section class="card" id="cari"><div class="body">
+    <div class="sh"><span>CARI ASET</span><b id="total"></b></div>
+    <button type="button" class="tip" id="scan">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>
+      <div><b>Scan stiker label pakai kamera HP</b><span>Rincian aset langsung terbuka di halaman ini.</span></div>
+    </button>
+    <form id="form">
+      <div class="in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input name="id" id="q" placeholder="Ketik Label No" autocomplete="off">
+        <button type="button" class="x" id="clr" aria-label="Hapus">×</button></div>
+      <button class="btn pri go">Cari</button>
+    </form>
+    <p class="hint">Contoh: KDR.01/001/FAC/KPI/2019<br><span id="stamp"></span></p>
+  </div></section>
+</div>
+<div class="cam" id="cam">
+  <video id="vid" playsinline muted></video><div class="frame"></div>
+  <div class="bar"><span id="camMsg">Arahkan kamera ke QR label aset</span><button class="btn" id="camClose" type="button" style="min-height:40px;padding:0 16px">Tutup</button></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbxuVUBdmsFkU3tRTue6Mmpg2jq0yuOABb0eXe2G5dQKjdbzFJk1pTv0yvH2k-QyF-O92A/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const id = (new URLSearchParams(location.search).get('id') || '').trim();
+const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1600); };
+const ico = {
+  img: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="M21 15l-5-5L5 21"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  search: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  sheet: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>'
+};
+
+function stamp(w) {
+  if (!w) return '';
+  const [d, t] = w.split(' '), [y, m, dd] = d.split('-');
+  return 'Data ' + dd + ' ' + BLN[+m - 1] + ' ' + y + ' ' + t;
+}
+
+function card(a) {
+  const f = (k, v, sub, cls) => '<div class="f' + (cls ? ' ' + cls : '') + '"><div class="k">' + k + '</div><div class="v">' +
+    (v ? esc(v) : '<i>Belum diisi</i>') + '</div>' + (sub ? '<div class="s">' + esc(sub) + '</div>' : '') + '</div>';
+  const photo = '<div class="photo">' +
+    (a.fotoSrc ? '<img id="img" src="' + esc(a.fotoSrc) + '" alt="Foto ' + esc(a.nama) + '">' : '') +
+    '<div class="ph" id="ph"' + (a.fotoSrc ? ' hidden' : '') + '>' + ico.img + '<span>' + (a.foto ? 'Foto tidak bisa ditampilkan' : 'Foto belum tersedia') + '</span></div>' +
+    (a.foto ? '<a class="open" href="' + esc(a.foto) + '" target="_blank" rel="noopener">Buka foto</a>' : '') + '</div>';
+  return '<section class="card main">' + photo + '<div class="body">' +
+    '<div class="chips"><span class="chip ok">' + ico.check + 'Terdaftar</span>' +
+      (a.kategori ? '<span class="chip">' + esc(a.kategori) + '</span>' : '') +
+      (a.tahun ? '<span class="chip">' + esc(a.tahun) + '</span>' : '') + '</div>' +
+    '<h1>' + esc(a.nama) + '</h1>' + (a.type ? '<div class="type">' + esc(a.type) + '</div>' : '') +
+    '<div class="label"><code id="lbl">' + esc(a.label) + '</code><button type="button" id="cp" aria-label="Salin Label No">' + ico.copy + '</button></div>' +
+    '<div class="grid">' +
+      f('Lokasi', a.lokasi, a.posisi, 'wide') +
+      f('Departemen', a.dept) + f('Penanggung jawab', a.tj, a.tjKode) +
+      f('Perusahaan', a.pt, a.ptKode) + f('Serial number', a.sn) +
+      f('Tanggal beli', a.tgl) + f('Harga beli', a.harga, '', 'money') +
+      f('Toko / vendor', a.vendor, '', 'wide') +
+      (a.ket ? f('Keterangan', a.ket, '', 'wide') : '') +
+    '</div>' +
+    '<div class="actions"><button type="button" class="btn pri" id="lain">' + ico.search + 'Cari aset lain</button>' +
+    '<a class="btn" href="' + esc(a.sheetUrl) + '" target="_blank" rel="noopener">' + ico.sheet + 'Buka di sheet</a></div>' +
+    '</div></section>';
+}
+
+function bind() {
+  const img = $('img');
+  if (img) img.addEventListener('error', () => { img.remove(); $('ph').hidden = false; });
+  const cp = $('cp');
+  if (cp) cp.addEventListener('click', () => {
+    const t = $('lbl').textContent;
+    const fb = () => { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Label No disalin'); } catch (e) {} a.remove(); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Label No disalin'), fb); else fb();
+  });
+  const l = $('lain');
+  if (l) l.addEventListener('click', () => { $('cari').scrollIntoView({ behavior: 'smooth' }); $('q').value = ''; $('q').focus(); });
+}
+
+async function load() {
+  const out = $('out');
+  $('q').value = id;
+  if (id) out.innerHTML = '<section class="card main"><div class="load"><div class="spin"></div>Memuat data aset…</div></section>';
+  try {
+    const r = await fetch(API + '?format=json&id=' + encodeURIComponent(id));
+    const d = await r.json();
+    $('total').textContent = d.total ? d.total.toLocaleString('id-ID') + ' aset' : '';
+    $('stamp').textContent = stamp(d.waktu);
+    if (!id) return;
+    if (d.asset) { out.innerHTML = card(d.asset); document.title = 'Aset ' + d.asset.label; bind(); }
+    else out.innerHTML = '<section class="card main empty"><div class="body"><h1>Aset tidak ditemukan</h1><p>Label No <b>' + esc(id) + '</b> tidak ada di daftar aset. Periksa lagi nomor pada stiker.</p></div></section>';
+  } catch (e) {
+    if (id) out.innerHTML = '<section class="card main empty"><div class="body"><h1>Data belum bisa dimuat</h1><p>Periksa koneksi internet lalu muat ulang halaman ini.</p></div></section>';
+  }
+}
+
+$('form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const v = $('q').value.trim();
+  if (v) location.href = '?id=' + encodeURIComponent(v);
+});
+$('clr').addEventListener('click', () => { $('q').value = ''; $('q').focus(); });
+
+// Scan QR dengan kamera
+let stream = null, timer = null;
+const stopCam = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; clearInterval(timer); $('cam').classList.remove('on'); };
+const found = text => {
+  let v = text.trim();
+  try { const u = new URL(v); v = u.searchParams.get('id') || v; } catch (e) {}
+  stopCam();
+  location.href = '?id=' + encodeURIComponent(v);
+};
+$('scan').addEventListener('click', async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Kamera tidak tersedia di browser ini'); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  } catch (e) { toast('Izin kamera ditolak'); return; }
+  const v = $('vid'); v.srcObject = stream; await v.play(); $('cam').classList.add('on');
+  const det = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  timer = setInterval(async () => {
+    if (!v.videoWidth) return;
+    try {
+      if (det) { const c = await det.detect(v); if (c.length) return found(c[0].rawValue); }
+      else if (window.jsQR) {
+        cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0);
+        const img = cx.getImageData(0, 0, cv.width, cv.height), c = jsQR(img.data, img.width, img.height);
+        if (c && c.data) return found(c.data);
+      }
+    } catch (e) {}
+  }, 300);
+});
+$('camClose').addEventListener('click', stopCam);
+
+load();
+}
+</script>
+</body>
+</html>
