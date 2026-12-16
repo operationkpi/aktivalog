@@ -42,7 +42,7 @@ h1{font-size:22px;line-height:1.2;margin:0;font-weight:700}
 .sh{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.08em;color:var(--mute);margin-bottom:12px}.sh b{color:var(--or2);letter-spacing:0}
 .tip{width:100%;text-align:left;display:flex;gap:12px;align-items:center;background:#2a1613;border:1px solid #4b231b;border-radius:14px;padding:12px;margin-bottom:12px;color:var(--or2);font:inherit;cursor:pointer}
 .tip b{display:block;color:var(--ink);font-weight:600;font-size:14px}.tip span{font-size:12px;color:var(--mute)}
-form{display:flex;gap:8px}
+.actions.one{grid-template-columns:1fr}
 .in{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#141416;border:1px solid var(--line);border-radius:14px;padding:0 10px;color:var(--mute)}
 .in input{flex:1;min-width:0;width:100%;background:none;border:0;color:var(--ink);font:500 16px Poppins,Arial;padding:13px 0;outline:none}
 .x{background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer}
@@ -75,13 +75,7 @@ form{display:flex;gap:8px}
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>
       <div><b>Scan stiker label pakai kamera HP</b><span>Rincian aset langsung terbuka di halaman ini.</span></div>
     </button>
-    <form id="form">
-      <div class="in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input name="id" id="q" placeholder="Ketik Label No" autocomplete="off">
-        <button type="button" class="x" id="clr" aria-label="Hapus">×</button></div>
-      <button class="btn pri go">Cari</button>
-    </form>
-    <p class="hint">Contoh: KDR.01/001/FAC/KPI/2019<br><span id="stamp"></span></p>
+    <p class="hint"><span id="stamp"></span></p>
   </div></section>
 </div>
 <div class="cam" id="cam">
@@ -102,7 +96,7 @@ const ico = {
   img: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="M21 15l-5-5L5 21"/></svg>',
   copy: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
   search: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
-  sheet: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+  scan: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>',
   check: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>'
 };
 
@@ -133,8 +127,7 @@ function card(a) {
       f('Toko / vendor', a.vendor, '', 'wide') +
       (a.ket ? f('Keterangan', a.ket, '', 'wide') : '') +
     '</div>' +
-    '<div class="actions"><button type="button" class="btn pri" id="lain">' + ico.search + 'Cari aset lain</button>' +
-    '<a class="btn" href="' + esc(a.sheetUrl) + '" target="_blank" rel="noopener">' + ico.sheet + 'Buka di sheet</a></div>' +
+    '<div class="actions one"><button type="button" class="btn pri" id="lain">' + ico.scan + 'Cari aset lain</button></div>' +
     '</div></section>';
 }
 
@@ -148,12 +141,11 @@ function bind() {
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('Label No disalin'), fb); else fb();
   });
   const l = $('lain');
-  if (l) l.addEventListener('click', () => { $('cari').scrollIntoView({ behavior: 'smooth' }); $('q').value = ''; $('q').focus(); });
+  if (l) l.addEventListener('click', () => $('scan').click());
 }
 
 async function load() {
   const out = $('out');
-  $('q').value = id;
   if (id) out.innerHTML = '<section class="card main"><div class="load"><div class="spin"></div>Memuat data aset…</div></section>';
   try {
     const r = await fetch(API + '?format=json&id=' + encodeURIComponent(id));
@@ -168,12 +160,6 @@ async function load() {
   }
 }
 
-$('form').addEventListener('submit', ev => {
-  ev.preventDefault();
-  const v = $('q').value.trim();
-  if (v) location.href = '?id=' + encodeURIComponent(v);
-});
-$('clr').addEventListener('click', () => { $('q').value = ''; $('q').focus(); });
 
 // Scan QR dengan kamera
 let stream = null, timer = null;
