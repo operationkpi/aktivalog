@@ -26,7 +26,7 @@ Aplikasi web untuk mencatat setiap aktivitas tim warehouse. Frontend statis (Git
 4. Isi nama tim di tab **Karyawan**.
 5. **Deploy → New deployment → Web app**. Execute as: *Me*, Who has access: *Anyone*. Salin URL-nya.
 6. Tempel URL itu ke `API_URL` di `config.js`, commit.
-7. Repo publik `spvgudangptkpi-blip/aktivalog`, GitHub Pages dari branch `main` (root). Alamat aplikasi: **https://spvgudangptkpi-blip.github.io/aktivalog/**. Di HP pakai "Add to Home Screen" agar terbuka seperti aplikasi.
+7. Repo publik `operationkpi/aktivalog`, GitHub Pages dari branch `main` (root). Alamat aplikasi: **https://operationkpi.github.io/aktivalog/**. Di HP pakai "Add to Home Screen" agar terbuka seperti aplikasi.
 
 Kalau `Code.gs` diubah, buat versi baru lewat **Deploy → Manage deployments → Edit → New version** agar URL tetap sama.
 
