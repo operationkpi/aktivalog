@@ -6,12 +6,16 @@ Timeline Produksi dan Observasi Produksi: halaman `index.html` ada di GitHub Pag
 
 Alamat web: **https://operationkpi.github.io/aktivalog/logbook/**
 
-Menu: Catat (default), Riwayat (cari, filter status/cabang, perbarui status), Mesin (kartu per mesin dari Data Master),
+Menu: Catat (default), Laporan harian (tab BNA dan LSM - Form Laporan Harian: kegiatan per tanggal,
+rekap jenis perawatan dan jam, tambah kegiatan, perbarui status), Riwayat (cari, filter status/cabang, perbarui status), Mesin (kartu per mesin dari Data Master),
 Ringkasan (perbaikan, service, biaya per bulan, mesin paling sering ditangani, daftar belum selesai).
 
 Web hanya menulis kolom input di tab Logbook (B, C, F sampai O) pada baris kosong berikutnya mulai baris 15.
 Kolom rumus (A No, D Cabang, E Posisi), kolom bantu R:T dan tab Data Master tidak pernah diubah.
 Setiap baris dari web diberi catatan (note) di kolom C berisi email dan waktu input.
+Laporan harian: web menulis B (tanggal, hanya di baris pertama tiap hari, sama seperti kebiasaan di sheet),
+D sampai N, P dan Q pada baris berikutnya. A (No) dan R (Paraf) tidak diisi. Kalau kolom C (Hari) atau O (Durasi)
+di baris itu belum berisi rumus, web memasang rumus yang sama seperti baris di atasnya.
 Tombol Hapus hanya untuk catatan yang baru disimpan oleh orang yang sama, maksimal 1 jam.
 
 ## 1. Tab Users (di sheet MTN - LAPORAN HARIAN 2026)
