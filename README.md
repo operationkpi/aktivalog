@@ -37,3 +37,8 @@ Kalau `API_URL` kosong, aplikasi berjalan dalam mode demo: data contoh, tersimpa
 ## Catatan keamanan
 
 URL Web App bisa dipanggil siapa pun yang tahu URL-nya. PIN per karyawan membatasi siapa yang bisa mencatat atas nama siapa. Jangan bagikan link Sheet ke publik.
+
+## Halaman lain di repo ini
+
+- `aset/` — halaman scan label aset (QR): https://operationkpi.github.io/aktivalog/aset/
+- `logbook/` — Logbook Perbaikan Mesin (sheet MTN - Laporan Harian 2026): https://operationkpi.github.io/aktivalog/logbook/ (lihat `logbook/README.md`)
