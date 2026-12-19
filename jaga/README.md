@@ -7,6 +7,11 @@ server `apps-script/Code.gs` di Google Apps Script yang membaca dan menulis Goog
 
 Alamat web: **https://operationkpi.github.io/aktivalog/jaga/**
 
+## Sudah terpasang (19 Des 2026)
+- Apps Script: project **Jaga.in - Server Security** di akun factory.ptkpi (script.google.com/u/1).
+- Web app: `https://script.google.com/macros/s/AKfycbwaWO9RYlDG-HIL-Hn9CQYGlZvrqaQfKbSAmE0xCM-ETk6FU-Tzk9baFqRsJyT8SxZY/exec` (sudah diisi di API_URL).
+- Sheet: https://docs.google.com/spreadsheets/d/1wMuZF3lqx4jQcqh5qBM4sZBOvxU_GZTzSInu2ONnNxY/edit
+
 ## Menu
 - **Scan**: buka kamera, scan QR mesin, isi suhu (tanda minus sudah aktif), kondisi, nama petugas. Jam patroli dihitung
   otomatis dari jam server (menit 30 ke atas masuk jam berikutnya), jadi tidak bisa diisi mundur. Panel kanan menunjukkan

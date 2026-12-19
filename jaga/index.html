@@ -319,7 +319,7 @@ const $=id=>document.getElementById(id);
 const S={me:null,mesin:[],now:null,patrol:[],loaded:false,tok:"",cur:null,mine:{},lcab:"",lday:"",rep:null,scab:"",sum:null,qr:null,qcab:""};
 let busy=false;
 /* ---------- server + login Google (sama seperti Servis.in) ---------- */
-const API_URL="PASTE_WEB_APP_URL";   // https://script.google.com/macros/s/.../exec
+const API_URL="https://script.google.com/macros/s/AKfycbwaWO9RYlDG-HIL-Hn9CQYGlZvrqaQfKbSAmE0xCM-ETk6FU-Tzk9baFqRsJyT8SxZY/exec";   // https://script.google.com/macros/s/.../exec
 const CLIENT_ID="504185838603-hnatj6j8iaqldfai0uv8p1l3jgrs5v6l.apps.googleusercontent.com";
 let idTok="",tokExp=0,tokWait=[],gisInit=false;
 function jwtPart(t){try{const p=t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decodeURIComponent(escape(atob(p))));}catch(e){return {};}}
