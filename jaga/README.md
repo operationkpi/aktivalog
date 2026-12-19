@@ -1,0 +1,41 @@
+# Jaga.in: Security (web)
+
+Web untuk security PT KPI cabang **Banda Aceh** dan **Lhokseumawe**: patroli setiap jam dengan scan QR di
+setiap mesin, lalu catat suhu yang tampil di display. Maintenance melihat laporan per jam dan memberi paraf review.
+Cara kerjanya sama seperti Servis.in, Potong.in dan Pantau.in: halaman `index.html` di GitHub Pages,
+server `apps-script/Code.gs` di Google Apps Script yang membaca dan menulis Google Sheet.
+
+Alamat web: **https://operationkpi.github.io/aktivalog/jaga/**
+
+## Menu
+- **Scan**: buka kamera, scan QR mesin, isi suhu (tanda minus sudah aktif), kondisi, nama petugas. Jam patroli dihitung
+  otomatis dari jam server (menit 30 ke atas masuk jam berikutnya), jadi tidak bisa diisi mundur. Panel kanan menunjukkan
+  titik yang sudah dan belum dipatroli di jam ini.
+- **Laporan suhu**: tabel seperti form Report Suhu kertas (jam x mesin) per cabang per tanggal. Tanggal laporan = jam 09:00
+  sampai 08:59 besok (satu shift malam utuh). Merah = di atas batas suhu mesin, kuning = jam wajib patroli yang terlewat.
+  Tombol Bagikan ke WhatsApp (teks siap kirim ke grup KPI - Maintenance), Cetak, dan Review maintenance (paraf "Checked").
+- **Ringkasan**: kepatuhan patroli per hari, jumlah suhu tinggi, suhu min/maks/rata-rata per mesin (7/14/30 hari).
+- **Titik QR** (Admin): label QR per mesin untuk dicetak dan ditempel. QR berisi kode rahasia, jadi suhu hanya bisa
+  dicatat setelah scan di tempat. Tombol Buat QR baru membatalkan label lama.
+
+## Google Sheet "Jaga.in - Patroli & Suhu Security" (dibuat otomatis oleh fungsi setup)
+- **Mesin**: Kode, Cabang, Nama, Jenis, Suhu Maks (°C), Aktif, Token QR. Isi awal dari form kertas: Banda Aceh CT I-V,
+  CS I, CS II M I, CS II M II; Lhokseumawe CS I-III. Batas awal 0 °C (harus minus); ubah per mesin kalau perlu.
+- **Log**: satu baris per scan (Waktu Scan, Tanggal Laporan, Jam, Cabang, Kode, Mesin, Suhu, Status, Petugas, Email, Keterangan).
+- **Review**: paraf maintenance per tanggal dan cabang.
+- **Users**: Email, Nama, Peran (Security / Maintenance / Admin), Cabang. Pemilik script selalu Admin.
+
+## Pasang Apps Script (satu kali)
+1. https://script.google.com > **New project**, nama `Jaga.in - Server Security`. Tempel isi `apps-script/Code.gs`, simpan.
+2. **Project Settings > Script properties**: `OAUTH_CLIENT_ID` = `504185838603-hnatj6j8iaqldfai0uv8p1l3jgrs5v6l.apps.googleusercontent.com`.
+3. Pilih fungsi `setup`, **Run**, izinkan akses. Execution log menampilkan alamat sheet baru.
+4. **Deploy > New deployment > Web app**: Execute as **Me**, Who has access **Anyone**. Salin URL `/exec`.
+5. Isi `API_URL` di `jaga/index.html` dengan URL itu.
+6. Opsional: jalankan `pasangJadwal` sekali untuk email laporan kemarin ke semua Maintenance/Admin setiap hari sekitar 08:30 WIB.
+
+Perubahan server nanti: tempel Code.gs baru, **Deploy > Manage deployments > pensil > New version > Deploy** (URL tetap).
+
+## Keamanan
+- Semua permintaan wajib login Google dari email di tab Users.
+- Token QR tidak pernah dikirim ke Security; hanya Admin yang bisa melihat dan mencetaknya.
+- Catatan hanya bisa dibatalkan oleh orang yang sama dalam 15 menit.
