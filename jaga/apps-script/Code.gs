@@ -356,6 +356,7 @@ function renderBlock_(cabang, tgl) {
   const rg = sh.getRange(r0, 1, BLOCK_H, W);
   rg.breakApart();
   sh.getRange(r0 + 1, 2, 1, 1).setNumberFormat('@');
+  sh.getRange(r0 + 4, 1, 18, 1).setNumberFormat('@');   // jam tetap teks "00:00")
   rg.setValues(vals).setBackgrounds(bg).setFontColors(fc).setFontWeights(fw).setFontStyles(fs)
     .setHorizontalAlignment('center').setVerticalAlignment('middle').setFontFamily('Arial').setFontSize(10);
   sh.getRange(r0 + 4, 2, 18, n).setNumberFormat('0.0');
