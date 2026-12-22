@@ -42,7 +42,7 @@
     });
     L.push('', 'Keterangan: ! = di atas batas suhu, TI = Tidak Isi');
     L.push('', '*Ringkasan*');
-    L.push('Kepatuhan patroli: ' + (exp ? Math.round(fill / exp * 100) : 0) + '% (' + fill + '/' + exp + ')');
+    L.push('Kepatuhan patroli: ' + (exp ? Math.round(fill / exp * 100) + '% (' + fill + '/' + exp + ')' : '- (jam patroli belum mulai)'));
     L.push('Tidak Isi: ' + ti.length + ' titik-jam');
     L.push('Suhu tinggi: ' + high.length);
     const hm = {};
@@ -129,8 +129,8 @@
       F('bold', 12), rv.length ? '#16794a' : '#9ba4ae', 'left');
     y += rh + 22;
     x.textAlign = 'left'; x.font = F('bold', 13); x.fillStyle = '#202124';
-    const pct = exp ? Math.round(fill / exp * 100) : 0;
-    x.fillText('Kepatuhan patroli ' + pct + '% (' + fill + '/' + exp + ')   ·   Tidak Isi ' + (exp - fill) + '   ·   Suhu tinggi ' + hi, 14, y);
+    const nlog = rows.reduce((t, r) => t + r.cs.filter(Boolean).length, 0);
+    x.fillText('Kepatuhan patroli ' + (exp ? Math.round(fill / exp * 100) + '% (' + fill + '/' + exp + ')' : '- (jam patroli belum mulai)') + '   ·   Catatan ' + nlog + '   ·   Tidak Isi ' + (exp - fill) + '   ·   Suhu tinggi ' + hi, 14, y);
     x.font = F('', 11); x.fillStyle = '#5f6368';
     x.fillText('Merah = di atas batas suhu mesin. Tidak Isi = jam patroli lewat tanpa catatan. Dibuat ' + (o.dibuat || ''), 14, y + 20);
     return cv;

@@ -313,7 +313,7 @@ table.g td small{display:block;font-size:10px;color:var(--mut);font-weight:600}
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="wa.js?v=2"></script>
+<script src="wa.js?v=3"></script>
 <script>
 const VIEWS=["scan","laporan","ringkasan","qr"];
 const $=id=>document.getElementById(id);
@@ -522,13 +522,13 @@ function noteLi(x){const li=el("li");const ic=el("span","ic",x.status==="TINGGI"
   const d=el("div");d.append(el("div","t",x.mesin+" "+fmtT(x.suhu)+" °C"+(x.ket?" · "+x.ket:"")),el("div","d",x.jam+" · "+x.petugas+" · scan "+x.waktu.slice(11)));
   li.append(ic,d,chip(x.status,x.status==="TINGGI"?"bad":"ok"));return li;}
 function waOpts(){
-  const r=S.rep;
-  return {cabang:S.lcab,tgl:r.tgl,mesin:S.mesin.filter(m=>m.cabang===S.lcab),logs:r.logs,hours:hours24().filter(isPatrol),
-    passed:h=>passed(r.tgl,h),reviews:r.reviews.filter(x=>x.cabang===S.lcab),url:location.origin+location.pathname+"#laporan",
+  const r=S.rep,ms=S.mesin.filter(m=>m.cabang===S.lcab);
+  return {cabang:S.lcab,tgl:r.tgl,mesin:ms,logs:r.logs,hours:hours24().filter(h=>isPatrol(h)||ms.some(m=>cellOf(r.logs,m.kode,h))),
+    passed:h=>isPatrol(h)&&passed(r.tgl,h),reviews:r.reviews.filter(x=>x.cabang===S.lcab),url:location.origin+location.pathname+"#laporan",
     dibuat:new Date().toLocaleString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})};}
 function waText(){return JagaWA.waReport(waOpts());}
 function waCaption(){const o=waOpts(),st=repStats(S.rep,o.mesin);
-  return "*Report Suhu "+o.cabang+"* · "+niceIso(o.tgl)+"\nKepatuhan patroli "+(st.exp?Math.round(st.fill/st.exp*100):0)+"% · Tidak Isi "+st.miss+" · Suhu tinggi "+st.high.length+"\nDetail: "+o.url;}
+  return "*Report Suhu "+o.cabang+"* · "+niceIso(o.tgl)+"\nKepatuhan patroli "+(st.exp?Math.round(st.fill/st.exp*100)+"%":"- (jam patroli belum mulai)")+" · Catatan "+S.rep.logs.filter(l=>o.mesin.some(m=>m.kode===l.kode)).length+" · Tidak Isi "+st.miss+" · Suhu tinggi "+st.high.length+"\nDetail: "+o.url;}
 async function sendImg(){
   if(!S.rep||!window.JagaWA)return;const btn=$("lwaimg");btn.disabled=true;
   try{const cv=JagaWA.drawReport(waOpts());const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
