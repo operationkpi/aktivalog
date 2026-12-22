@@ -10,8 +10,8 @@
  * 4. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  * 5. Jalankan pasangJadwal sekali kalau ingin laporan harian otomatis dikirim lewat email jam 08:30.
  *
- * Setiap permintaan wajib membawa login Google, dan email harus ada di tab Users
- * (pemilik script selalu boleh dan dianggap Admin).
+ * Setiap permintaan wajib membawa login Google. Semua akun Google boleh masuk tanpa didaftarkan.
+ * Tab Users hanya untuk nama, cabang default dan peran Admin (pemilik script selalu Admin).
  */
 
 const TZ = 'Asia/Jakarta';
@@ -127,7 +127,9 @@ function user_(email) {
   const hit = JSON.parse(raw).find(r => r[0] === email);
   if (hit) return { email: email, nama: hit[1], peran: ROLES.indexOf(hit[2]) >= 0 ? hit[2] : 'Security', cabang: hit[3] || 'Semua' };
   if (email && email === owner) return { email: email, nama: '', peran: 'Admin', cabang: 'Semua' };
-  return null;
+  // Semua akun Google boleh masuk tanpa didaftarkan: dianggap Security (scan, catat, lihat laporan, review).
+  // Tab Users hanya untuk memberi nama, cabang default, atau peran Admin (cetak QR).
+  return email ? { email: email, nama: '', peran: 'Security', cabang: 'Semua' } : null;
 }
 function need_(u, roles) { if (roles.indexOf(u.peran) < 0) throw new Error('Menu ini hanya untuk ' + roles.join(' / ') + '.'); }
 
@@ -243,7 +245,6 @@ function getSummary(days, cabang, u) {
 }
 
 function addReview(tgl, cabang, catatan, u) {
-  need_(u, ['Maintenance', 'Admin']);
   tgl = txt_(tgl, 10);
   const d = isoToDate_(tgl);
   cabang = txt_(cabang, 40);

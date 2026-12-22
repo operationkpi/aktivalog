@@ -41,6 +41,6 @@ Alamat web: **https://operationkpi.github.io/aktivalog/jaga/**
 Perubahan server nanti: tempel Code.gs baru, **Deploy > Manage deployments > pensil > New version > Deploy** (URL tetap).
 
 ## Keamanan
-- Semua permintaan wajib login Google dari email di tab Users.
+- Semua permintaan wajib login Google. Sejak 22 Des 2026 semua akun Google boleh masuk tanpa didaftarkan (dianggap Security: scan, catat, lihat laporan, review). Tab Users hanya untuk nama, cabang default, dan peran Admin (cetak QR).
 - Token QR tidak pernah dikirim ke Security; hanya Admin yang bisa melihat dan mencetaknya.
 - Catatan hanya bisa dibatalkan oleh orang yang sama dalam 15 menit.

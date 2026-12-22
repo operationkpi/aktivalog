@@ -220,7 +220,7 @@ table.g td small{display:block;font-size:10px;color:var(--mut);font-weight:600}
 <section class="login" id="login" hidden>
   <div class="panel"><div class="lockup"><img src="logo.svg" alt=""><div><div class="wm">Jaga<span>.in</span></div><div class="tag">Security PT Kelola Pangan Indonesia</div></div></div>
   <p class="sub" style="margin:0">Patroli per jam dan log suhu cold storage / container, cabang Banda Aceh dan Lhokseumawe.</p>
-  <h1>Masuk dulu</h1><p class="sub">Login dengan akun Google yang terdaftar di tab Users pada sheet Jaga.in.</p>
+  <h1>Masuk dulu</h1><p class="sub">Login dengan akun Google apa saja (Gmail atau email kantor). Tidak perlu didaftarkan dulu.</p>
   <div id="gbtn"></div><p class="sub" id="lmsg" role="status"></p></div>
 </section>
 
@@ -515,7 +515,7 @@ function renderReport(){
   const rv=$("lrev");rv.replaceChildren();const revs=r.reviews.filter(x=>x.cabang===S.lcab);
   if(!revs.length)rv.append(el("p","sub","Belum direview maintenance."));
   revs.forEach(x=>{const d=el("div","rv");d.append(el("b",null,"✓ "+x.nama+" · "+x.waktu),document.createTextNode(x.catatan||"Sudah dicek."));rv.append(d);});
-  $("rf").hidden=!(S.me&&["Maintenance","Admin"].includes(S.me.peran));
+  $("rf").hidden=!S.me;
 }
 function noteLi(x){const li=el("li");const ic=el("span","ic",x.status==="TINGGI"?"!":"i");ic.style.background=x.status==="TINGGI"?"var(--red)":"var(--teal)";
   const d=el("div");d.append(el("div","t",x.mesin+" "+fmtT(x.suhu)+" °C"+(x.ket?" · "+x.ket:"")),el("div","d",x.jam+" · "+x.petugas+" · scan "+x.waktu.slice(11)));
