@@ -41,4 +41,4 @@ URL Web App bisa dipanggil siapa pun yang tahu URL-nya. PIN per karyawan membata
 ## Halaman lain di repo ini
 
 - `aset/` — halaman scan label aset (QR): https://operationkpi.github.io/aktivalog/aset/
-- `logbook/` — Logbook Perbaikan Mesin (sheet MTN - Laporan Harian 2026): https://operationkpi.github.io/aktivalog/logbook/ (lihat `logbook/README.md`)
+- `logbook/` dan `jaga/`: hanya pengalihan ke alamat baru (repo `logbook` dan `jaga`). Jangan dihapus, label QR Jaga.in yang sudah dicetak memakai alamat lama.
