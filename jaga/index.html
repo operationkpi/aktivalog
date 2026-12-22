@@ -277,8 +277,8 @@ table.g td small{display:block;font-size:10px;color:var(--mut);font-weight:600}
   <div class="head"><h1>Laporan suhu</h1><div class="stats noprint"><div class="chips" id="lcab"></div><input type="date" id="lday" aria-label="Tanggal laporan" style="width:auto;min-height:38px"></div></div>
   <div class="kpis" id="lkpis"></div>
   <div class="panel" style="margin-bottom:12px">
-    <div class="ph"><div><h2 id="ltitle">Log per jam</h2><p class="sub" id="lsub">Jam 09:00 sampai 08:59 hari berikutnya. Merah = di atas batas suhu, kuning = jam patroli terlewat.</p></div>
-      <div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost sm" id="lreload">Muat ulang</button><button type="button" class="btn ghost sm" id="lwa">Bagikan ke WhatsApp</button><button type="button" class="btn ghost sm" id="lprint">Cetak</button></div></div>
+    <div class="ph"><div><h2 id="ltitle">Log per jam</h2><p class="sub" id="lsub">Jam 09:00 sampai 08:59 hari berikutnya. Isi 1x per jam (scan 21:00-21:59 masuk jam 21:00). Merah = di atas batas suhu, oranye = Tidak Isi.</p></div>
+      <div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost sm" id="lreload">Muat ulang</button><button type="button" class="btn sm" id="lwaimg">Kirim gambar ke WhatsApp</button><button type="button" class="btn ghost sm" id="lwa">Kirim teks</button><button type="button" class="btn ghost sm" id="lprint">Cetak</button></div></div>
     <div class="gridwrap"><table class="g" id="lgrid"></table></div>
   </div>
   <div class="row">
@@ -313,6 +313,7 @@ table.g td small{display:block;font-size:10px;color:var(--mut);font-weight:600}
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="wa.js?v=2"></script>
 <script>
 const VIEWS=["scan","laporan","ringkasan","qr"];
 const $=id=>document.getElementById(id);
@@ -499,7 +500,7 @@ function renderReport(){
     ms.forEach(m=>{const c=cellOf(r.logs,m.kode,h),td=el("td");
       if(c){td.className=c.x.status==="TINGGI"?"bad":"ok";td.append(el("b",null,fmtT(c.x.suhu)));if(c.x.ket){const k=el("span","k","i");k.title=c.x.ket;td.append(k);}
         td.append(el("small",null,c.x.waktu.slice(11)+" · "+(c.x.petugas.split(" ")[0]||"")));td.title=c.x.petugas+", "+c.x.waktu+(c.x.ket?"\n"+c.x.ket:"")+(c.n>1?"\n"+c.n+" catatan di jam ini":"");}
-      else if(isPatrol(h)&&passed(r.tgl,h)){td.className="miss";td.textContent="terlewat";}
+      else if(isPatrol(h)&&passed(r.tgl,h)){td.className="miss";td.textContent="Tidak Isi";}
       else{td.className="e";td.textContent="·";}
       tr.append(td);});tb.append(tr);});
   t.append(th,tb);
@@ -507,7 +508,7 @@ function renderReport(){
   const kpi=(bg,l,v,s,y)=>{const d=el("div","kpi"+(y?" y":""));d.style.background=bg;d.append(el("div","l",l),el("div","v",v),el("div","s",s));return d;};
   const vals=r.logs.map(l=>l.suhu).filter(v=>v!=null);
   k.append(kpi("var(--dark)","Kepatuhan patroli",st.exp?Math.round(st.fill/st.exp*100)+"%":"-",st.fill+" dari "+st.exp+" titik-jam yang sudah lewat"),
-    kpi("var(--org)","Jam terlewat",String(st.miss),"titik-jam tanpa catatan"),
+    kpi("var(--org)","Tidak Isi",String(st.miss),"titik-jam tanpa catatan"),
     kpi("var(--red)","Suhu tinggi",String(st.high.length),"catatan di atas batas mesin"),
     kpi("#f5e04a","Rentang suhu",vals.length?fmtT(Math.min(...vals))+" s/d "+fmtT(Math.max(...vals)):"-","°C, "+r.logs.length+" catatan",true));
   const nl=$("lnotes");nl.replaceChildren();const notes=r.logs.filter(l=>l.ket||l.status==="TINGGI");
@@ -520,15 +521,23 @@ function renderReport(){
 function noteLi(x){const li=el("li");const ic=el("span","ic",x.status==="TINGGI"?"!":"i");ic.style.background=x.status==="TINGGI"?"var(--red)":"var(--teal)";
   const d=el("div");d.append(el("div","t",x.mesin+" "+fmtT(x.suhu)+" °C"+(x.ket?" · "+x.ket:"")),el("div","d",x.jam+" · "+x.petugas+" · scan "+x.waktu.slice(11)));
   li.append(ic,d,chip(x.status,x.status==="TINGGI"?"bad":"ok"));return li;}
-function waText(){
-  const r=S.rep,ms=S.mesin.filter(m=>m.cabang===S.lcab),st=repStats(r,ms);
-  const L=["*Jaga.in · Report Suhu "+S.lcab+"*","Tanggal "+niceIso(r.tgl)+" (09:00 s/d 08:59)",""];
-  hours24().forEach(h=>{const cells=ms.map(m=>{const c=cellOf(r.logs,m.kode,h);return c?(c.x.status==="TINGGI"?"*"+fmtT(c.x.suhu)+"*":fmtT(c.x.suhu)):"-";});
-    if(!isPatrol(h)&&cells.every(c=>c==="-"))return;if(!passed(r.tgl,h)&&cells.every(c=>c==="-"))return;L.push(h.slice(0,2)+" | "+cells.join(" | "));});
-  L.splice(3,0,"Jam | "+ms.map(m=>m.nama).join(" | "));
-  L.push("","Kepatuhan patroli: "+(st.exp?Math.round(st.fill/st.exp*100):0)+"% ("+st.fill+"/"+st.exp+")","Jam terlewat: "+st.miss,"Suhu tinggi: "+st.high.length);
-  st.high.forEach(x=>L.push("- "+x.mesin+" "+fmtT(x.suhu)+" °C jam "+x.jam+(x.ket?" ("+x.ket+")":"")));
-  L.push("","Detail: "+location.origin+location.pathname+"#laporan");return L.join("\n");}
+function waOpts(){
+  const r=S.rep;
+  return {cabang:S.lcab,tgl:r.tgl,mesin:S.mesin.filter(m=>m.cabang===S.lcab),logs:r.logs,hours:hours24().filter(isPatrol),
+    passed:h=>passed(r.tgl,h),reviews:r.reviews.filter(x=>x.cabang===S.lcab),url:location.origin+location.pathname+"#laporan",
+    dibuat:new Date().toLocaleString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})};}
+function waText(){return JagaWA.waReport(waOpts());}
+function waCaption(){const o=waOpts(),st=repStats(S.rep,o.mesin);
+  return "*Report Suhu "+o.cabang+"* · "+niceIso(o.tgl)+"\nKepatuhan patroli "+(st.exp?Math.round(st.fill/st.exp*100):0)+"% · Tidak Isi "+st.miss+" · Suhu tinggi "+st.high.length+"\nDetail: "+o.url;}
+async function sendImg(){
+  if(!S.rep||!window.JagaWA)return;const btn=$("lwaimg");btn.disabled=true;
+  try{const cv=JagaWA.drawReport(waOpts());const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    const name="Report_Suhu_"+S.lcab.replace(/\s+/g,"_")+"_"+S.rep.tgl+".png",file=new File([blob],name,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:waCaption()});}catch(e){if(e&&e.name!=="AbortError")throw e;}}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      $("rout").replaceChildren(el("div","msg ok","Gambar laporan sudah diunduh ("+name+"). Lampirkan di grup WhatsApp KPI - Maintenance."));}
+  }catch(e){$("rout").replaceChildren(el("div","msg bad","Gagal membuat gambar. "+errText(e)));}
+  finally{btn.disabled=false;}}
 async function saveReview(ev){ev.preventDefault();if(busy)return;busy=true;$("rsave").disabled=true;
   try{await call("addReview",S.lday,S.lcab,$("rnote").value.trim());$("rnote").value="";$("rout").replaceChildren();busy=false;await loadReport();}
   catch(e){$("rout").replaceChildren(el("div","msg bad","Gagal menyimpan. "+errText(e)));}finally{busy=false;$("rsave").disabled=false;}}
@@ -547,7 +556,7 @@ function renderSummary(){
   const high=r.logs.filter(l=>l.status==="TINGGI").length,k=$("skpis");k.replaceChildren();
   const kpi=(bg,l,v,s,y)=>{const d=el("div","kpi"+(y?" y":""));d.style.background=bg;d.append(el("div","l",l),el("div","v",v),el("div","s",s));return d;};
   const pet=new Set(r.logs.map(l=>l.petugas));
-  k.append(kpi("var(--dark)","Kepatuhan patroli",E?Math.round(F/E*100)+"%":"-",F+" dari "+E+" titik-jam"),kpi("var(--org)","Jam terlewat",String(E-F),days.length+" hari terakhir"),
+  k.append(kpi("var(--dark)","Kepatuhan patroli",E?Math.round(F/E*100)+"%":"-",F+" dari "+E+" titik-jam"),kpi("var(--org)","Tidak Isi",String(E-F),days.length+" hari terakhir"),
     kpi("var(--red)","Suhu tinggi",String(high),"catatan di atas batas"),kpi("#f5e04a","Catatan",String(r.logs.length),pet.size+" petugas",true));
   const b=$("sdays2");b.replaceChildren();per.slice().reverse().forEach(({d,st})=>{const p=st.exp?Math.round(st.fill/st.exp*100):0;
     const row=el("div","r"),l=el("div");l.append(el("span",null,niceIso(d)+(st.high.length?" · "+st.high.length+" tinggi":"")));
@@ -589,6 +598,7 @@ $("pcab").addEventListener("change",loadProg);
 $("lday").addEventListener("change",loadReport);$("lreload").addEventListener("click",loadReport);
 $("lprint").addEventListener("click",()=>window.print());$("qprint").addEventListener("click",()=>window.print());
 $("lwa").addEventListener("click",()=>{if(S.rep)window.open("https://wa.me/?text="+encodeURIComponent(waText()),"_blank","noopener");});
+$("lwaimg").addEventListener("click",sendImg);
 $("rf").addEventListener("submit",saveReview);$("sdays").addEventListener("change",loadSummary);
 window.addEventListener("hashchange",route);
 route();

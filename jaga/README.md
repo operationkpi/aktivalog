@@ -23,6 +23,15 @@ Alamat web: **https://operationkpi.github.io/aktivalog/jaga/**
 - **Titik QR** (Admin): label QR per mesin untuk dicetak dan ditempel. QR berisi kode rahasia, jadi suhu hanya bisa
   dicatat setelah scan di tempat. Tombol Buat QR baru membatalkan label lama.
 
+## Aturan isi (22 Des 2026)
+- Waktu isi 60 menit: scan 21:00-21:59 masuk jam 21:00. Satu mesin hanya bisa diisi 1x per jam.
+- Jam patroli yang sudah lewat tanpa catatan ditulis **Tidak Isi** (web, sheet, WhatsApp).
+- Tab **Log BNA** dan **Log LSM**: satu blok per tanggal seperti form Report Suhu kertas (jam x mesin, Petugas,
+  Keterangan, CHECKED). Ditulis ulang otomatis setiap ada catatan/review, dan tiap jam oleh pemicu `segarkanLog`
+  (pasang sekali dengan menjalankan `pasangJadwal`).
+- Tombol **Kirim gambar ke WhatsApp** (menu Laporan suhu): membuat gambar laporan; di HP membuka menu bagikan
+  (pilih WhatsApp > grup), di laptop gambar terunduh. **Kirim teks** = versi teks.
+
 ## Google Sheet "Jaga.in - Patroli & Suhu Security" (dibuat otomatis oleh fungsi setup)
 - **Mesin**: Kode, Cabang, Nama, Jenis, Suhu Maks (°C), Aktif, Token QR. Isi awal dari form kertas: Banda Aceh CT I-V,
   CS I, CS II M I, CS II M II; Lhokseumawe CS I-III. Batas awal 0 °C (harus minus); ubah per mesin kalau perlu.

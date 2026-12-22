@@ -133,9 +133,9 @@ function user_(email) {
 }
 function need_(u, roles) { if (roles.indexOf(u.peran) < 0) throw new Error('Menu ini hanya untuk ' + roles.join(' / ') + '.'); }
 
-// Tanggal laporan + jam slot dari waktu scan. Menit >= 30 dibulatkan ke jam berikutnya.
+// Tanggal laporan + jam slot dari waktu scan. Waktu isi 60 menit: scan 21:00-21:59 masuk jam 21:00.
 function slot_(d) {
-  const t = new Date(d.getTime() + 30 * 60000);
+  const t = d;
   const h = Number(Utilities.formatDate(t, TZ, 'H'));
   const day = new Date(t.getTime() - (h < SHIFT_START ? 86400000 : 0));
   return { tgl: Utilities.formatDate(day, TZ, 'yyyy-MM-dd'), jam: (h < 10 ? '0' : '') + h + ':00' };
@@ -196,6 +196,8 @@ function addLog(d, u) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    if (logRows_(s.tgl, s.tgl, m.cabang).some(r => r.kode === m.kode && r.jam === s.jam))
+      throw new Error(m.nama + ' sudah dicatat untuk jam ' + s.jam + '. Satu mesin hanya diisi 1 kali per jam. Catat lagi mulai jam berikutnya.');
     const sh = tab_('Log'), row = sh.getLastRow() + 1;
     sh.getRange(row, 1, 1, 11).setValues([[now, isoToDate_(s.tgl), s.jam, m.cabang, m.kode, m.nama, Math.round(suhu * 10) / 10,
       status, petugas, u.email, txt_(d.ket, 300)]]);
@@ -203,6 +205,7 @@ function addLog(d, u) {
     SpreadsheetApp.flush();
     const t = Utilities.getUuid();
     CacheService.getScriptCache().put('undo:' + row, u.email + '|' + t, UNDO_SEC);
+    try { renderBlock_(m.cabang, s.tgl); } catch (e) { console.error('renderBlock_ ' + e); }
     return { row: row, undo: t, status: status, jam: s.jam, tgl: s.tgl, mesin: m.nama, cabang: m.cabang, maks: m.maks };
   } finally { lock.releaseLock(); }
 }
@@ -215,9 +218,11 @@ function deleteLog(row, t, u) {
   lock.waitLock(20000);
   try {
     const sh = tab_('Log');
+    const info = sh.getRange(row, 2, 1, 3).getValues()[0];
     if (row === sh.getLastRow()) sh.deleteRow(row);
     else { sh.getRange(row, 1, 1, 11).clearContent().setBackground(null).setFontColor(null); }
     cache.remove(k);
+    try { renderBlock_(String(info[2]), info[0] instanceof Date ? Utilities.formatDate(info[0], TZ, 'yyyy-MM-dd') : String(info[0])); } catch (e) { console.error(e); }
     return true;
   } finally { lock.releaseLock(); }
 }
@@ -254,6 +259,8 @@ function addReview(tgl, cabang, catatan, u) {
   try {
     const sh = tab_('Review');
     sh.appendRow([d, cabang, u.nama || u.email.split('@')[0], u.email, new Date(), txt_(catatan, 500)]);
+    SpreadsheetApp.flush();
+    try { renderBlock_(cabang, tgl); } catch (e) { console.error(e); }
     return true;
   } finally { lock.releaseLock(); }
 }
@@ -275,12 +282,112 @@ function regenQr(kode, u) {
   return t;
 }
 
+/* ------------------------------------------------------------------ tab Log BNA / Log LSM (format form Report Suhu) */
+const LOG_TABS = { 'Banda Aceh': 'Log BNA', 'Lhokseumawe': 'Log LSM' };
+const BLOCK_H = 24;   // judul, tanggal, 2 header, 18 jam, checked, kosong
+function hourLabel_(h) { return (h < 10 ? '0' : '') + h + ':00'; }
+// jam h (angka) pada tanggal laporan tgl sudah lewat?
+function hourPassed_(tgl, h) {
+  const now = slot_(new Date());
+  if (tgl < now.tgl) return true;
+  if (tgl > now.tgl) return false;
+  const ord = x => (x - SHIFT_START + 24) % 24;
+  return ord(h) < ord(Number(now.jam.slice(0, 2)));
+}
+// Tulis ulang satu blok tanggal di tab Log BNA / Log LSM dari data tab Log.
+function renderBlock_(cabang, tgl) {
+  const ms = machines_(false).filter(m => m.aktif && m.cabang === cabang);
+  if (!ms.length) return;
+  const ss = ss_(), name = LOG_TABS[cabang] || ('Log ' + cabang);
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name, 2);
+    sh.setColumnWidth(1, 80); sh.setColumnWidths(2, ms.length, 82);
+    sh.setColumnWidth(ms.length + 2, 140); sh.setColumnWidth(ms.length + 3, 320);
+    sh.setTabColor('#e0483b');
+  }
+  const n = ms.length, W = n + 3;
+  const dTxt = tgl.split('-').reverse().join('/');
+  // cari blok tanggal yang sudah ada (kolom A "TANGGAL", kolom B tanggal teks)
+  let r0 = 0;                                     // baris judul (1-based); baris TANGGAL = r0 + 1
+  const last = sh.getLastRow();
+  if (last > 0) {
+    const ab = sh.getRange(1, 1, last, 2).getDisplayValues();
+    for (let i = 1; i < ab.length; i++) if (ab[i][0] === 'TANGGAL' && ab[i][1] === dTxt) { r0 = i; break; }
+  }
+  if (!r0) r0 = last > 0 ? last + 2 : 1;
+  const logs = logRows_(tgl, tgl, cabang);
+  const rv = tab_('Review'), nr = rv.getLastRow() - 1;
+  const reviews = nr > 0 ? rv.getRange(2, 1, nr, 6).getValues().filter(r => {
+    const tg = r[0] instanceof Date ? Utilities.formatDate(r[0], TZ, 'yyyy-MM-dd') : String(r[0]);
+    return tg === tgl && String(r[1]) === cabang;
+  }) : [];
+  const vals = [], bg = [], fc = [], fw = [], fs = [];
+  const row = (v, b, c, w, st) => { vals.push(v); bg.push(b); fc.push(c); fw.push(w); fs.push(st); };
+  const fill = (x) => Array(W).fill(x);
+  row(['REPORT SUHU · ' + cabang.toUpperCase()].concat(Array(W - 1).fill('')), fill('#e0483b'), fill('#ffffff'), fill('bold'), fill('normal'));
+  row(['TANGGAL', dTxt].concat(Array(n - 1).fill(''), ['', 'Jaga.in · jam 15:00 s/d 08:00 · isi 1x per jam (60 menit)']),
+    fill('#fff8e1').map((x, i) => i > n ? '#ffffff' : x), fill('#202124').map((x, i) => i === W - 1 ? '#80868b' : x), fill('bold').map((x, i) => i === W - 1 ? 'normal' : x), fill('normal'));
+  row(['WAKTU', 'PENYIMPANAN'].concat(Array(n - 1).fill(''), ['PETUGAS', 'KETERANGAN']), fill('#f4a7a0'), fill('#202124'), fill('bold'), fill('normal'));
+  row([''].concat(ms.map(m => m.nama), ['', '']), fill('#f4a7a0').map((x, i) => i >= 1 && i <= n ? '#f8cbc6' : x), fill('#202124'), fill('bold'), fill('normal'));
+  PATROL_HOURS.forEach(h => {
+    const jam = hourLabel_(h), done = hourPassed_(tgl, h);
+    const v = [jam], b = ['#fce8e6'], c = ['#202124'], w = ['bold'], st = ['normal'];
+    const pet = [], ket = [];
+    ms.forEach(m => {
+      const a = logs.filter(l => l.kode === m.kode && l.jam === jam), x = a[a.length - 1];
+      if (x) {
+        const bad = x.status === 'TINGGI';
+        v.push(x.suhu); b.push(bad ? '#fbe3e0' : '#ffffff'); c.push(bad ? '#b3261e' : '#202124'); w.push(bad ? 'bold' : 'normal'); st.push('normal');
+        if (x.petugas && pet.indexOf(x.petugas) < 0) pet.push(x.petugas);
+        if (x.ket) ket.push(m.nama + ': ' + x.ket);
+      } else if (done) { v.push('Tidak Isi'); b.push('#fff4e0'); c.push('#b06000'); w.push('normal'); st.push('italic'); }
+      else { v.push(''); b.push('#ffffff'); c.push('#202124'); w.push('normal'); st.push('normal'); }
+    });
+    v.push(pet.join(', '), ket.join('; ')); b.push('#ffffff', '#ffffff'); c.push('#202124', '#202124'); w.push('normal', 'normal'); st.push('normal', 'normal');
+    row(v, b, c, w, st);
+  });
+  const ck = reviews.length ? '✓ ' + reviews.map(r => String(r[2]) + ' · ' + (r[4] instanceof Date ? Utilities.formatDate(r[4], TZ, 'dd/MM HH:mm') : '') + (r[5] ? ' · ' + r[5] : '')).join('; ') : 'Belum direview maintenance';
+  row(['CHECKED', ck].concat(Array(W - 2).fill('')), fill('#ffffff').map((x, i) => i === 0 ? '#1f9a62' : x),
+    fill(reviews.length ? '#16794a' : '#9ba4ae').map((x, i) => i === 0 ? '#ffffff' : x), fill('bold'), fill('normal'));
+  row(fill(''), fill('#ffffff'), fill('#202124'), fill('normal'), fill('normal'));
+  if (sh.getMaxRows() < r0 + BLOCK_H) sh.insertRowsAfter(sh.getMaxRows(), r0 + BLOCK_H - sh.getMaxRows() + 50);
+  if (sh.getMaxColumns() < W) sh.insertColumnsAfter(sh.getMaxColumns(), W - sh.getMaxColumns());
+  const rg = sh.getRange(r0, 1, BLOCK_H, W);
+  rg.breakApart();
+  sh.getRange(r0 + 1, 2, 1, 1).setNumberFormat('@');
+  rg.setValues(vals).setBackgrounds(bg).setFontColors(fc).setFontWeights(fw).setFontStyles(fs)
+    .setHorizontalAlignment('center').setVerticalAlignment('middle').setFontFamily('Arial').setFontSize(10);
+  sh.getRange(r0 + 4, 2, 18, n).setNumberFormat('0.0');
+  sh.getRange(r0, 1, 1, W).merge().setFontSize(13);
+  sh.getRange(r0 + 1, 2, 1, n).merge().setHorizontalAlignment('left');
+  sh.getRange(r0 + 2, 2, 1, n).merge();
+  [1, n + 2, n + 3].forEach(c => sh.getRange(r0 + 2, c, 2, 1).merge());
+  sh.getRange(r0 + 22, 2, 1, W - 1).merge().setHorizontalAlignment('left');
+  sh.getRange(r0 + 4, n + 3, 18, 1).setHorizontalAlignment('left').setFontSize(9);
+  sh.getRange(r0 + 4, n + 2, 18, 1).setFontSize(9);
+  sh.getRange(r0 + 1, W, 1, 1).setHorizontalAlignment('right').setFontSize(8);
+  sh.getRange(r0 + 2, 1, 21, W).setBorder(true, true, true, true, true, true, '#d5d9de', SpreadsheetApp.BorderStyle.SOLID);
+  sh.getRange(r0 + 23, 1, 1, W).setBorder(false, false, false, false, false, false);
+  sh.setFrozenRows(0);
+}
+// Segarkan blok hari ini dan kemarin untuk semua cabang (dipanggil tiap jam oleh pemicu, agar "Tidak Isi" muncul).
+function segarkanLog() {
+  const s = slot_(new Date());
+  const kemarin = Utilities.formatDate(new Date(isoToDate_(s.tgl).getTime() - 86400000 + 12 * 3600000), TZ, 'yyyy-MM-dd');
+  const cabs = [...new Set(machines_(false).filter(m => m.aktif).map(m => m.cabang))];
+  cabs.forEach(c => { renderBlock_(c, kemarin); renderBlock_(c, s.tgl); });
+  return 'Log disegarkan: ' + cabs.join(', ') + ' (' + kemarin + ', ' + s.tgl + ')';
+}
+
 /* ------------------------------------------------------------------ laporan email harian */
 // Jalankan sekali dari editor: kirim laporan tanggal kemarin setiap hari jam 08:30 WIB.
 function pasangJadwal() {
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'kirimLaporanHarian').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers().filter(t => ['kirimLaporanHarian', 'segarkanLog'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('segarkanLog').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('kirimLaporanHarian').timeBased().everyDays(1).atHour(8).nearMinute(30).inTimezone(TZ).create();
-  return 'Jadwal terpasang: kirimLaporanHarian setiap hari sekitar 08:30 WIB.';
+  segarkanLog();
+  return 'Jadwal terpasang: segarkanLog tiap jam (isi "Tidak Isi"), kirimLaporanHarian tiap hari sekitar 08:30 WIB.';
 }
 function kirimLaporanHarian() {
   const tgl = Utilities.formatDate(new Date(Date.now() - 86400000), TZ, 'yyyy-MM-dd');
